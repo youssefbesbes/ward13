@@ -1,0 +1,7 @@
+# Ward 13 on Netlify: static site + one function for the AI nurse.
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

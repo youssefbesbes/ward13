@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en" id="htmlRoot">
+   <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Ward 13 — The Golden Hour</title>
+      <meta name="description" content="Ward 13 simulates 10,000 nights of a family's worst medical emergency on real Tunisian roads, hospitals and live weather, calibrated on Tunisian registries, then shows which delays to exorcise first.">
+      <meta name="theme-color" content="#08080f">
+      <meta name="author" content="Team Dagdega — Youssef Besbes &amp; Jed Chaabeni">
+      <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ff3b5c'/%3E%3Cpath d='M40 18h20v22h22v20H60v22H40V60H18V40h22z' fill='white'/%3E%3C/svg%3E">
+      <link rel="stylesheet" href="vendor/fonts/fonts.css">
+      <link rel="manifest" href="manifest.webmanifest">
+      <link rel="apple-touch-icon" href="img/icon-192.png">
+      <link href="css/bootstrap.min.css" rel="stylesheet">
+      <link rel="stylesheet" href="css/all.min.css">
+      <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+      <link rel="stylesheet" href="css/style.css">
+      <link rel="stylesheet" href="css/ward13.css">
+   </head>
+   <body>
+      <div class="halloween-defs" aria-hidden="true">
+         <svg xmlns="http://www.w3.org/2000/svg" focusable="false">
+            <defs>
+               <linearGradient id="h-ghost" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#fff"/>
+                  <stop offset="1" stop-color="#c9b7ff"/>
+               </linearGradient>
+               <linearGradient id="h-pumpkin" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ffb347"/>
+                  <stop offset=".55" stop-color="#ff762f"/>
+                  <stop offset="1" stop-color="#c53c18"/>
+               </linearGradient>
+               <symbol id="h-bat" viewBox="0 0 120 90">
+                  <path d="M60 38c-8-10-18-12-27-10-11-7-20-15-29-22 3 17 3 30 10 40-3 7-3 14-2 20 9-1 17-5 22-12 5 5 11 8 18 9l8 16 8-16c7-1 13-4 18-9 5 7 13 11 22 12 1-6 1-13-2-20 7-10 7-23 10-40-9 7-18 15-29 22-9-2-19 0-27 10z" fill="#181324" stroke="#8061bd" stroke-width="2.5" stroke-linejoin="round"/>
+                  <circle cx="52" cy="47" r="2.5" fill="#ff9b4a"/><circle cx="68" cy="47" r="2.5" fill="#ff9b4a"/>
+               </symbol>
+               <symbol id="h-ghost-icon" viewBox="0 0 100 110">
+                  <path d="M15 91V47C15 25 30 10 50 10s35 15 35 37v44c0 4-4 6-8 3l-9-7-9 9-9-9-9 9-9-9-9 7c-4 3-8 1-8-3z" fill="url(#h-ghost)" stroke="#fff" stroke-width="2"/>
+                  <ellipse cx="38" cy="49" rx="4" ry="7" fill="#33234c"/><ellipse cx="62" cy="49" rx="4" ry="7" fill="#33234c"/>
+                  <path d="M46 63q4 4 8 0" fill="none" stroke="#7d5fc2" stroke-width="3" stroke-linecap="round"/>
+               </symbol>
+               <symbol id="h-pumpkin-icon" viewBox="0 0 100 100">
+                  <path d="M49 20c-1-7 2-12 9-16 2 7 0 12-6 17" fill="none" stroke="#7b9c43" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M50 23c-8-9-18-6-22 1-13-4-21 9-21 30 0 24 12 37 43 37s43-13 43-37c0-21-8-34-21-30-4-7-14-10-22-1z" fill="url(#h-pumpkin)" stroke="#ffbd69" stroke-width="2"/>
+                  <path d="m28 43 15 7-14 7zm44 0-15 7 14 7zm-22 11-5 9h10z" fill="#351523"/>
+                  <path d="M33 68c5-4 10 3 16 0s11 3 18 0l-4 10-8-4-6 5-7-5-7 3z" fill="#351523" stroke="#ffcf78" stroke-width="1.5" stroke-linejoin="round"/>
+               </symbol>
+               <symbol id="h-web" viewBox="0 0 120 120">
+                  <path d="M4 4 116 116M4 4v112M4 4h112M4 4l112 32M4 4l32 112m-32-86 86 86m-86-56 56 56m-56-27 27 27M4 30l30-1 1-25m-31 55 55 1 1-55m-56 82 82 1 1-83m-83 109 108 1 1-108" fill="none" stroke="#b8a4eb" stroke-opacity=".43" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+               </symbol>
+            </defs>
+         </svg>
+      </div>
+
+      <!-- ===================== LANDING (template #landing) ===================== -->
+      <div id="landing">
+         <nav id="nbar" aria-label="Main navigation">
+            <div class="container">
+               <div class="d-flex align-items-center justify-content-between w-100">
+                  <a href="#hero" class="d-flex align-items-center gap-2 project-brand">
+                     <span class="logo-i"><i class="fa-solid fa-hospital" aria-hidden="true"></i></span>
+                     <span>Ward 13</span>
+                  </a>
+                  <div class="desktop-nav d-none d-lg-flex align-items-center gap-1">
+                     <a href="#about" class="nav-link" data-i18n="nav.curse"></a>
+                     <a href="#ghosts" class="nav-link" data-i18n="nav.ghosts"></a>
+                     <a href="#features" class="nav-link" data-i18n="nav.ward"></a>
+                     <a href="#impact" class="nav-link" data-i18n="nav.how"></a>
+                     <a href="#team" class="nav-link" data-i18n="nav.team"></a>
+                  </div>
+                  <div class="nav-auth d-flex align-items-center gap-2">
+                     <select class="lang-sel" aria-label="Language"></select>
+                     <button type="button" class="boc btn px-3 py-2 d-none d-sm-inline-flex" id="lightsBtn" data-i18n-aria="nav.lights"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i></button>
+                     <button type="button" class="bgrd btn px-3 py-2 register-trigger d-none d-sm-inline-flex" data-enter-ward data-i18n="nav.checkin"></button>
+                  </div>
+                  <button class="boc mobile-nav-toggle d-lg-none px-2 py-2" id="mbtog" aria-label="Open navigation" aria-expanded="false" aria-controls="mbmenu">
+                     <i class="fa-solid fa-bars" id="barIcon" aria-hidden="true"></i>
+                     <i class="fa-solid fa-xmark" id="xIcon" aria-hidden="true" style="display:none"></i>
+                  </button>
+               </div>
+            </div>
+         </nav>
+         <div id="mbmenu">
+            <a href="#about" class="nav-link d-block py-3 border-bottom" data-i18n="nav.curse"></a>
+            <a href="#ghosts" class="nav-link d-block py-3 border-bottom" data-i18n="nav.ghosts"></a>
+            <a href="#features" class="nav-link d-block py-3 border-bottom" data-i18n="nav.ward"></a>
+            <a href="#impact" class="nav-link d-block py-3 border-bottom" data-i18n="nav.how"></a>
+            <a href="#team" class="nav-link d-block py-3" data-i18n="nav.team"></a>
+            <div class="d-flex gap-2 mt-3">
+                              <button type="button" class="bgrd btn flex-fill py-2" data-enter-ward data-i18n="nav.checkin"></button>
+            </div>
+         </div>
+
+         <main>
+            <section id="hero" class="minimal-section">
+               <div class="fog fog-1" aria-hidden="true"></div><div class="fog fog-2" aria-hidden="true"></div>
+               <div class="torch" id="torch" aria-hidden="true"></div>
+               <div class="bat-flight" aria-hidden="true">
+                  <svg class="fly fly-1" viewBox="0 0 120 90"><use href="#h-bat"></use></svg>
+                  <svg class="fly fly-2" viewBox="0 0 120 90"><use href="#h-bat"></use></svg>
+                  <svg class="fly fly-3" viewBox="0 0 120 90"><use href="#h-bat"></use></svg>
+               </div>
+               <p class="torch-hint" data-i18n="fx.torch"></p>
+               <span class="halloween-decor hallow-web hallow-web-tl" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#h-web"></use></svg></span>
+               <div class="aur aur-a" aria-hidden="true"></div>
+               <span class="halloween-decor hallow-bat hallow-hero-bat" aria-hidden="true"><svg viewBox="0 0 120 90"><use href="#h-bat"></use></svg></span>
+               <div class="container position-relative">
+                  <div class="row align-items-center g-5">
+                     <div class="col-lg-7">
+                        <div class="hero-copy text-center text-lg-start mx-auto afu">
+                           <div class="neon" aria-label="Emergency"><span>Urgences</span><span>·</span><span lang="ar">طوارئ</span><span>·</span><span>Emergency</span></div><br>
+                           <span class="hbadge"><span class="bdot"></span><span data-i18n="hero.badge"></span></span>
+                           <h1 class="h1" data-i18n-html="hero.title"></h1>
+                           <p class="hero-description mx-auto mx-lg-0" data-i18n-html="hero.desc"></p>
+                           <div class="d-flex align-items-center justify-content-center justify-content-lg-start gap-3 flex-wrap">
+                              <button type="button" class="bgrd btn px-4 py-3 fs-6" data-enter-ward><span data-i18n="hero.enter"></span> <i class="fa-solid fa-door-open ms-2" aria-hidden="true"></i></button>
+                              <a href="#ghosts" class="boc btn px-4 py-3 fs-6" data-i18n="hero.meet"></a>
+                           </div>
+                           <p class="muted mt-3 mb-0" style="font-size:.78rem" data-i18n-html="hero.emergency"></p>
+                        </div>
+                     </div>
+                     <div class="col-lg-5">
+                        <div class="ward-art adi lightning" aria-hidden="true">
+                           <svg viewBox="0 0 520 460">
+                              <defs>
+                                 <radialGradient id="moonG"><stop offset="0" stop-color="#fff7e0"/><stop offset="1" stop-color="#f5d68a"/></radialGradient>
+                                 <linearGradient id="bldG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1b33"/><stop offset="1" stop-color="#0d0c18"/></linearGradient>
+                                 <linearGradient id="winG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9fbe3"/><stop offset="1" stop-color="#22d3a6"/></linearGradient>
+                              </defs>
+                              <rect x="0" y="0" width="520" height="460" rx="28" fill="#0b0a16"/>
+                              <circle cx="420" cy="80" r="44" fill="url(#moonG)" opacity=".92"/>
+                              <circle cx="404" cy="70" r="7" fill="#e6c472" opacity=".5"/><circle cx="432" cy="96" r="5" fill="#e6c472" opacity=".5"/>
+                              <g fill="#fff" opacity=".55"><circle cx="60" cy="50" r="1.4"/><circle cx="140" cy="90" r="1"/><circle cx="250" cy="40" r="1.3"/><circle cx="330" cy="130" r="1"/><circle cx="480" cy="170" r="1.2"/><circle cx="30" cy="150" r="1"/></g>
+                              <path d="M70 380V190l70-40h240l70 40v190z" fill="url(#bldG)" stroke="#2e2a52" stroke-width="2"/>
+                              <rect x="200" y="110" width="120" height="70" rx="6" fill="#16142a" stroke="#2e2a52" stroke-width="2"/>
+                              <g class="cross"><rect x="246" y="118" width="28" height="54" rx="3" fill="#ff3b5c"/><rect x="233" y="131" width="54" height="28" rx="3" fill="#ff3b5c"/></g>
+                              <text x="260" y="214" text-anchor="middle" fill="#8b84b8" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" letter-spacing="5">WARD 13</text>
+                              <g>
+                                 <rect class="win" x="100" y="232" width="40" height="34" rx="3" fill="url(#winG)" opacity=".85"/>
+                                 <rect class="win" x="160" y="232" width="40" height="34" rx="3" fill="#1e1c36"/><g class="eyes"><circle cx="173" cy="249" r="2.6" fill="#ff7518"/><circle cx="187" cy="249" r="2.6" fill="#ff7518"/></g>
+                                 <rect class="win" x="320" y="232" width="40" height="34" rx="3" fill="url(#winG)" opacity=".8"/>
+                                 <rect class="win" x="380" y="232" width="40" height="34" rx="3" fill="#ff3b5c" opacity=".55"/>
+                                 <rect class="win" x="100" y="290" width="40" height="34" rx="3" fill="#1e1c36"/>
+                                 <rect class="win" x="160" y="290" width="40" height="34" rx="3" fill="url(#winG)" opacity=".7"/>
+                                 <rect class="win" x="320" y="290" width="40" height="34" rx="3" fill="#1e1c36"/>
+                                 <rect class="win" x="380" y="290" width="40" height="34" rx="3" fill="url(#winG)" opacity=".9"/>
+                              </g>
+                              <path d="M225 380v-82a35 35 0 0 1 70 0v82z" fill="#08070f" stroke="#ff3b5c" stroke-opacity=".6" stroke-width="2"/>
+                              <text x="260" y="352" text-anchor="middle" fill="#ff3b5c" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700" letter-spacing="2">URGENCES</text>
+                              <g class="ghost-float"><use href="#h-ghost-icon" x="320" y="130" width="62" height="68" opacity=".9"/></g>
+                              <g class="ghost-float" style="animation-delay:-2.5s"><use href="#h-ghost-icon" x="110" y="120" width="44" height="48" opacity=".6"/></g>
+                              <g transform="translate(36 362)">
+                                 <rect x="0" y="0" width="74" height="30" rx="5" fill="#f2f2f7"/><rect x="50" y="6" width="18" height="12" rx="2" fill="#7dd3fc"/>
+                                 <rect x="14" y="10" width="16" height="5" fill="#ff3b5c"/><rect x="19.5" y="4.5" width="5" height="16" fill="#ff3b5c"/>
+                                 <rect x="8" y="-6" width="14" height="6" rx="2" fill="#ff3b5c" class="cross"/>
+                                 <circle cx="16" cy="32" r="7" fill="#111"/><circle cx="58" cy="32" r="7" fill="#111"/>
+                              </g>
+                              <rect x="0" y="392" width="520" height="68" fill="#0e0d1c"/>
+                              <path class="ecg" d="M0 425h150l12-22 14 46 16-62 14 52 10-14h70l10-18 12 36 12-18h190" fill="none" stroke="#22d3a6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+                           </svg>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </section>
+
+            <div class="drip" aria-hidden="true"><svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 0h1440v14c-30 0-34 30-52 30s-14-26-40-26-30 40-48 40-18-34-44-34-24 18-44 18-30-22-60-22-26 46-46 46-20-40-48-40-28 20-50 20-24-26-58-26-30 34-50 34-22-30-46-30-26 22-48 22-30-18-60-18-24 38-44 38-22-36-48-36-30 16-54 16-26-20-54-20-28 30-48 30-20-26-48-26-24 14-50 14-28-24-56-24-22 42-42 42-24-38-50-38-30 18-52 18-26-24-56-24-22 30-44 30-20-22-46-22-30 20-50 20-22-18-48-18-26 34-46 34-22-30-44-30V0z" fill="#8a0f1f"/></svg></div>
+            <section id="vitals" aria-label="Key numbers">
+               <div class="container">
+                  <div class="row g-4 text-center">
+                     <div class="col-6 col-md-3"><div class="pnum">10,000</div><div class="plbl" data-i18n="vit.1"></div></div>
+                     <div class="col-6 col-md-3"><div class="pnum">6</div><div class="plbl" data-i18n="vit.2"></div></div>
+                     <div class="col-6 col-md-3"><div class="pnum" id="vitHeld" dir="ltr">14%</div><div class="plbl" data-i18n="vit.3"></div></div>
+                     <div class="col-6 col-md-3"><div class="pnum" id="vitParams">30</div><div class="plbl" data-i18n="vit.4"></div></div>
+                  </div>
+                  <div class="lscroll" aria-label="Data sources" dir="ltr">
+                     <div class="ltrack">
+                        <span class="lbr">FAST-MI Tunisia registry</span><span class="lbr">CHU Hédi Chaker Sfax STEMI study</span><span class="lbr">OpenStreetMap · Overpass</span><span class="lbr">OSRM routing</span><span class="lbr">Open-Meteo Ensemble (ECMWF)</span><span class="lbr">ESC 2023 ACS guidelines</span><span class="lbr">AHA/ASA stroke guidelines</span><span class="lbr">Boersma et al., Lancet 1996</span><span class="lbr">INS census RGPH 2024</span><span class="lbr">SAMU 190 · Protection Civile 198</span>
+                        <span class="lbr">FAST-MI Tunisia registry</span><span class="lbr">CHU Hédi Chaker Sfax STEMI study</span><span class="lbr">OpenStreetMap · Overpass</span><span class="lbr">OSRM routing</span><span class="lbr">Open-Meteo Ensemble (ECMWF)</span><span class="lbr">ESC 2023 ACS guidelines</span><span class="lbr">AHA/ASA stroke guidelines</span><span class="lbr">Boersma et al., Lancet 1996</span><span class="lbr">INS census RGPH 2024</span><span class="lbr">SAMU 190 · Protection Civile 198</span>
+                     </div>
+                  </div>
+               </div>
+            </section>
+
+            <section id="about" class="sp minimal-section about-section halloween-section">
+               <span class="halloween-decor hallow-web hallow-web-tr" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#h-web"></use></svg></span>
+               <span class="halloween-decor hallow-ghost hallow-problem-ghost" aria-hidden="true"><svg viewBox="0 0 100 110"><use href="#h-ghost-icon"></use></svg></span>
+               <div class="container">
+                  <div class="about-copy mx-auto text-center rv">
+                     <span class="slbl" data-i18n="about.lbl"></span>
+                     <h2 class="stitle" data-i18n-html="about.title"></h2>
+                     <p class="ssub mx-auto" data-i18n-html="about.text"></p>
+                  </div>
+               </div>
+            </section>
+
+            <section id="ghosts" class="sp minimal-section halloween-section">
+               <span class="halloween-decor hallow-bat hallow-features-bat" aria-hidden="true"><svg viewBox="0 0 120 90"><use href="#h-bat"></use></svg></span>
+               <div class="container">
+                  <div class="text-center mb-5 rv">
+                     <span class="slbl" data-i18n="ghosts.lbl"></span>
+                     <h2 class="stitle" data-i18n="ghosts.title"></h2>
+                     <p class="ssub mx-auto" data-i18n-html="ghosts.sub"></p>
+                  </div>
+                  <div class="row g-4" id="ghostGallery"></div>
+               </div>
+            </section>
+
+
+            <section id="who" class="sp minimal-section halloween-section">
+               <span class="halloween-decor hallow-bat hallow-integrations-bat" aria-hidden="true"><svg viewBox="0 0 120 90"><use href="#h-bat"></use></svg></span>
+               <div class="container">
+                  <div class="text-center mb-5 rv">
+                     <span class="slbl" data-i18n="who.lbl"></span>
+                     <h2 class="stitle" data-i18n="who.title"></h2>
+                  </div>
+                  <div class="row g-4">
+                     <div class="col-md-4 rv"><div class="gc feature-card tomb"><div class="ftico"><i class="fa-solid fa-house-user"></i></div><h3 class="fs-5 fw-semibold mb-2" data-i18n="who.1t"></h3><p class="feature-description" data-i18n="who.1d"></p></div></div>
+                     <div class="col-md-4 rv"><div class="gc feature-card tomb"><div class="ftico"><i class="fa-solid fa-prescription-bottle-medical"></i></div><h3 class="fs-5 fw-semibold mb-2" data-i18n="who.2t"></h3><p class="feature-description" data-i18n="who.2d"></p></div></div>
+                     <div class="col-md-4 rv"><div class="gc feature-card tomb"><div class="ftico"><i class="fa-solid fa-map-location-dot"></i></div><h3 class="fs-5 fw-semibold mb-2" data-i18n="who.3t"></h3><p class="feature-description" data-i18n="who.3d"></p></div></div>
+                  </div>
+               </div>
+            </section>
+
+            <section id="features" class="sp minimal-section features-section halloween-section">
+               <span class="halloween-decor hallow-pumpkin hallow-features-pumpkin" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#h-pumpkin-icon"></use></svg></span>
+               <div class="container">
+                  <div class="text-center mb-5 rv">
+                     <span class="slbl" data-i18n="feat.lbl"></span>
+                     <h2 class="stitle" data-i18n-html="feat.title"></h2>
+                  </div>
+                  <div class="row g-4">
+                     <div class="col-md-6 col-lg-3 rv"><div class="gc feature-card"><div class="ftico"><i class="fa-solid fa-truck-medical"></i></div><h3 class="fs-5 fw-semibold mb-2" data-i18n="feat.f1t"></h3><p class="feature-description" data-i18n="feat.f1d"></p><span class="ftag" data-i18n="feat.f1g"></span></div></div>
+                     <div class="col-md-6 col-lg-3 rv"><div class="gc feature-card"><div class="ftico"><i class="fa-solid fa-map-location-dot"></i></div><h3 class="fs-5 fw-semibold mb-2" data-i18n="feat.f5t"></h3><p class="feature-description" data-i18n="feat.f5d"></p><span class="ftag" data-i18n="feat.f5g"></span></div></div>
+                     <div class="col-md-6 col-lg-3 rv"><div class="gc feature-card"><div class="ftico"><i class="fa-solid fa-user-nurse"></i></div><h3 class="fs-5 fw-semibold mb-2" data-i18n="feat.f3t"></h3><p class="feature-description" data-i18n="feat.f3d"></p><span class="ftag" data-i18n="feat.f3g"></span></div></div>
+                     <div class="col-md-6 col-lg-3 rv"><div class="gc feature-card"><div class="ftico" style="background:linear-gradient(135deg,#ff3b5c,#b0001a)"><i class="fa-solid fa-truck-medical"></i></div><h3 class="fs-5 fw-semibold mb-2" data-i18n="feat.f6t"></h3><p class="feature-description" data-i18n="feat.f6d"></p><span class="ftag" data-i18n="feat.f6g"></span></div></div>
+                  </div>
+               </div>
+            </section>
+
+            <section id="impact" class="sp minimal-section halloween-section">
+               <div class="container">
+                  <div class="text-center mb-5 rv">
+                     <span class="slbl" data-i18n="imp.lbl"></span>
+                     <h2 class="stitle" data-i18n-html="imp.title"></h2>
+                     <p class="ssub mx-auto" data-i18n="imp.sub"></p>
+                  </div>
+                  <div class="row g-4">
+                     <div class="col-md-6 col-lg-3 rv"><div class="gc feature-card tomb"><div class="ftico"><i class="fa-solid fa-handshake"></i></div><h3 class="fs-5 fw-semibold mb-2" data-i18n="imp.1t"></h3><p class="feature-description" data-i18n-html="imp.1d"></p></div></div>
+                     <div class="col-md-6 col-lg-3 rv"><div class="gc feature-card tomb"><div class="ftico"><i class="fa-solid fa-coins"></i></div><h3 class="fs-5 fw-semibold mb-2" data-i18n="imp.2t"></h3><p class="feature-description" data-i18n-html="imp.2d"></p></div></div>
+                     <div class="col-md-6 col-lg-3 rv"><div class="gc feature-card tomb"><div class="ftico"><i class="fa-solid fa-chart-line"></i></div><h3 class="fs-5 fw-semibold mb-2" data-i18n="imp.3t"></h3><p class="feature-description" data-i18n-html="imp.3d"></p></div></div>
+                     <div class="col-md-6 col-lg-3 rv"><div class="gc feature-card tomb"><div class="ftico"><i class="fa-solid fa-shield-halved"></i></div><h3 class="fs-5 fw-semibold mb-2" data-i18n="imp.4t"></h3><p class="feature-description" data-i18n-html="imp.4d"></p></div></div>
+                  </div>
+               </div>
+            </section>
+            <section id="team" class="sp minimal-section halloween-section">
+               <span class="halloween-decor hallow-ghost hallow-pricing-ghost" aria-hidden="true"><svg viewBox="0 0 100 110"><use href="#h-ghost-icon"></use></svg></span>
+               <div class="container">
+                  <div class="text-center mb-5 rv">
+                     <span class="slbl" data-i18n="team.lbl"></span>
+                     <h2 class="stitle team-name">Dagdega</h2>
+                     <p class="ssub mx-auto" data-i18n="team.sub"></p>
+                  </div>
+                  <div class="row g-4 justify-content-center">
+                     <div class="col-sm-6 col-lg-4 rv"><div class="gc staff-card"><div class="badge-clip"></div><div class="staff-ghost"><svg viewBox="0 0 100 110"><use href="#h-ghost-icon"></use></svg><span>YB</span></div><h3>Youssef Besbes</h3><p data-i18n="team.oncall"></p><div class="staff-ward">WARD 13 · DAGDEGA</div></div></div>
+                     <div class="col-sm-6 col-lg-4 rv"><div class="gc staff-card"><div class="badge-clip"></div><div class="staff-ghost g2"><svg viewBox="0 0 100 110"><use href="#h-ghost-icon"></use></svg><span>JC</span></div><h3>Jed Chaabeni</h3><p data-i18n="team.oncall"></p><div class="staff-ward">WARD 13 · DAGDEGA</div></div></div>
+                  </div>
+               </div>
+            </section>
+
+            <section id="cta" class="minimal-section halloween-section">
+               <span class="halloween-decor hallow-pumpkin hallow-cta-pumpkin" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#h-pumpkin-icon"></use></svg></span>
+               <span class="halloween-decor hallow-ghost hallow-cta-ghost" aria-hidden="true"><svg viewBox="0 0 100 110"><use href="#h-ghost-icon"></use></svg></span>
+               <div class="container position-relative">
+                  <div class="cta-copy mx-auto text-center rv">
+                     <span class="slbl" data-i18n="cta.lbl"></span>
+                     <h2 class="stitle" data-i18n-html="cta.title"></h2>
+                     <p class="ssub mx-auto" data-i18n="cta.sub"></p>
+                     <button type="button" class="bgrd btn px-4 py-3 fs-6" data-enter-ward><span data-i18n="hero.enter"></span> <i class="fa-solid fa-door-open ms-2" aria-hidden="true"></i></button>
+                  </div>
+               </div>
+            </section>
+         </main>
+
+
+         <footer id="foot">
+            <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+               <a href="#hero" class="project-brand">Ward 13 <span class="by-team">· Dagdega</span></a>
+               <p class="footer-note mb-0 text-center" data-i18n="foot.note"></p>
+            </div>
+         </footer>
+      </div>
+
+      <!-- ===================== THE WARD (template #dashboard) ===================== -->
+      <div id="dashboard">
+         <aside class="db-sidebar" id="dbSidebar">
+            <div class="db-logo"><span class="logo-i"><i class="fa-solid fa-hospital"></i></span><span>Ward 13<small class="d-block by-team">Dagdega</small></span></div>
+            <nav class="db-nav">
+               <div class="db-nav-section" data-i18n="side.rooms"></div>
+               <button class="db-nl active" data-room="triage"><i class="fa-solid fa-truck-medical"></i><span data-i18n="room.triage"></span></button>
+               <button class="db-nl" data-room="register"><i class="fa-solid fa-table-cells"></i><span data-i18n="room.register"></span><span class="db-badge" id="regBadge" hidden>0</span></button>
+               <button class="db-nl" data-room="nurse"><i class="fa-solid fa-user-nurse"></i><span data-i18n="room.nurse"></span></button>
+               <button class="db-nl" data-room="card"><i class="fa-solid fa-id-card-clip"></i><span data-i18n="room.card"></span></button>
+               <div class="db-nav-section" data-i18n="side.plan"></div>
+               <button class="db-nl" data-room="map"><i class="fa-solid fa-map-location-dot"></i><span data-i18n="room.map"></span><span class="db-badge new">NEW</span></button>
+               <div class="db-nav-section" data-i18n="side.proof"></div>
+               <button class="db-nl" data-room="sources"><i class="fa-solid fa-book-medical"></i><span data-i18n="room.sources"></span></button>
+            </nav>
+            <div class="db-bottom">
+               <button class="db-nl" id="soundBtn" aria-pressed="false"><i class="fa-solid fa-heart-pulse"></i><span data-i18n="side.sound"></span></button>
+               <button class="db-nl" id="lightsBtn2"><i class="fa-solid fa-lightbulb"></i><span data-i18n="side.lights"></span></button>
+               <button class="db-nl" id="wipeData"><i class="fa-solid fa-trash-can"></i><span data-i18n="priv.btn"></span></button>
+               <button class="db-nl" id="leaveWard"><i class="fa-solid fa-right-from-bracket"></i><span data-i18n="side.leave"></span></button>
+            </div>
+         </aside>
+         <header class="db-top">
+            <button class="boc px-2 py-1 db-mob-toggle" id="dbMob" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+            <h1 id="roomTitle" data-i18n="room.triage"></h1>
+            <div class="live-chips" id="liveChips">
+               <span class="chip" id="dataChip"><span class="dot"></span><span data-i18n="data.wait"></span></span>
+            </div>
+            <div class="ui-tools">
+               <button class="boc ui-btn" id="txtSmaller"><span>A−</span><span class="visually-hidden" data-i18n="ui.smaller"></span></button>
+               <button class="boc ui-btn" id="txtBigger"><span>A+</span><span class="visually-hidden" data-i18n="ui.bigger"></span></button>
+               <button class="boc ui-btn help-btn" id="helpBtn" data-i18n-aria="ui.help"><i class="fa-solid fa-circle-question"></i><span class="d-none d-lg-inline" data-i18n="ui.help"></span></button>
+            </div>
+            <select class="lang-sel" aria-label="Language"></select>
+         </header>
+
+         <main class="db-main">
+            <div class="db-content">
+
+               <!-- ============ TRIAGE ROOM ============ -->
+               <section class="db-section active" id="room-triage">
+                  <p class="room-intro"><i class="fa-solid fa-circle-info"></i> <span data-i18n="intro.triage"></span></p>
+                  <div class="row g-3">
+                     <div class="col-xl-4">
+                        <div class="panel h-100">
+                           <h2><i class="fa-solid fa-notes-medical text-alarm"></i><span data-i18n="tri.title"></span></h2>
+                           <span class="lbl q" data-i18n="tri.q1"></span>
+                           <div class="seg" id="segScenario" role="group">
+                              <button data-v="stemi" class="on"><i class="fa-solid fa-heart-pulse"></i><span data-i18n="sc.stemi"></span></button>
+                              <button data-v="stroke"><i class="fa-solid fa-brain"></i><span data-i18n="sc.stroke"></span></button>
+                              <button data-v="trauma"><i class="fa-solid fa-car-crash"></i><span data-i18n="sc.trauma"></span></button>
+                           </div>
+                           <span class="lbl q" data-i18n="tri.q2"></span>
+                           <select class="w13-select big" id="placeSel" aria-label="Place"></select>
+                           <button class="boc geo-btn" id="geoBtn"><i class="fa-solid fa-location-crosshairs me-1"></i><span data-i18n="tri.geo"></span></button>
+                           <span class="lbl q" data-i18n="tri.q3"></span>
+                           <div class="seg" id="segMode" role="group">
+                              <button data-v="ambulance" class="on"><i class="fa-solid fa-truck-medical"></i><span data-i18n="mode.ambulance"></span></button>
+                              <button data-v="car"><i class="fa-solid fa-car-side"></i><span data-i18n="mode.car"></span></button>
+                           </div>
+                           <span class="lbl q" data-i18n="tri.q4"></span>
+                           <div class="seg" id="segTime" role="group">
+                              <button data-v="night" class="on"><i class="fa-solid fa-moon"></i><span data-i18n="time.night"></span></button>
+                              <button data-v="day"><i class="fa-solid fa-sun"></i><span data-i18n="time.day"></span></button>
+                           </div>
+                           <button class="bgrd btn btn-run" id="runBtn"><i class="fa-solid fa-ghost me-2"></i><span data-i18n="tri.run"></span></button>
+                           <p class="stat-note mt-2 mb-0" id="runNote" data-i18n="tri.note"></p>
+                        </div>
+                     </div>
+                     <div class="col-xl-8">
+                        <div class="panel h-100 d-flex flex-column">
+                           <h2><i class="fa-solid fa-map-location-dot text-mon"></i><span data-i18n="map.title"></span></h2>
+                           <p class="sub" id="mapSub" data-i18n="map.sub"></p>
+                           <div id="map" class="flex-grow-1" dir="ltr"></div>
+                           <div class="map-legend"><span style="--c:#ff3b5c" data-i18n="map.patient"></span><span style="--c:#22d3a6" data-i18n="map.t3"></span><span style="--c:#3b82f6" data-i18n="map.t2"></span><span style="--c:#6b6b8a" data-i18n="map.t1"></span></div>
+                        </div>
+                     </div>
+                  </div>
+
+                  <div class="row g-3 mt-1" id="resultsRow" hidden>
+                     <div class="col-xl-7">
+                        <div class="panel answer h-100">
+                           <span class="slbl" data-i18n="ans.lbl"></span>
+                           <h2 class="answer-q" data-i18n="k.p"></h2>
+                           <div class="answer-top"><div class="db-stat-val big" id="kP" dir="ltr">–</div><div><div id="kPd"></div><p class="answer-sentence" id="kNights"></p></div></div>
+                           <div class="pict" id="pict" role="img"></div>
+                           <div class="pict-legend"><span class="pl ok" data-i18n="pict.ok"></span><span class="pl saved" data-i18n="pict.saved"></span><span class="pl late" data-i18n="pict.late"></span></div>
+                           <p class="stat-note mb-0 mt-2" id="kTarget"></p>
+                        </div>
+                     </div>
+                     <div class="col-xl-5">
+                        <div class="d-grid gap-3 h-100">
+                           <div class="db-stat-card"><div class="db-stat-lbl" data-i18n="k.med"></div><div class="db-stat-val" id="kMed" dir="ltr">–</div><div class="db-stat-delta" id="kMedd"></div><div class="stat-note" data-i18n="k.medNote"></div></div>
+                           <div class="db-stat-card"><div class="db-stat-lbl" data-i18n="k.p90"></div><div class="db-stat-val" id="kP90" dir="ltr">–</div><div class="db-stat-delta" id="kP90d"></div><div class="stat-note" data-i18n="k.p90Note"></div></div>
+                           <div class="db-stat-card"><div class="db-stat-lbl" data-i18n="k.door"></div><div class="db-stat-val door" id="kDoor">–</div><div class="stat-note" id="kDoorNote"></div><div class="stat-note door-who" data-i18n="k.doorWho"></div></div>
+                        </div>
+                     </div>
+                     <div class="col-12"><p class="call190 mb-0" data-i18n-html="k.call190"></p></div>
+                     <div class="col-12">
+                        <div class="panel exo-panel">
+                           <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                              <div>
+                                 <span class="slbl" data-i18n="exo.lbl"></span>
+                                 <h2><i class="fa-solid fa-hand-sparkles text-mon"></i><span data-i18n="exo.title"></span></h2>
+                                 <p class="sub mb-2" data-i18n-html="exo.sub"></p>
+                              </div>
+                              <div class="d-flex gap-2 flex-wrap">
+                                 <button class="boc btn px-3 py-2" id="exoReset"><i class="fa-solid fa-rotate-left me-1"></i><span data-i18n="exo.reset"></span></button>
+                                 <button class="bgrd btn px-3 py-2" id="exoAll"><i class="fa-solid fa-check-double me-1"></i><span data-i18n="exo.all"></span></button>
+                                 <button class="boc btn px-3 py-2" id="toPremortem"><i class="fa-solid fa-user-nurse me-1"></i><span data-i18n="exo.pm"></span></button>
+                              </div>
+                           </div>
+                           <div class="row g-2" id="exoList"></div>
+                           <p class="minor-exo mt-2 mb-0" id="exoMinor" hidden></p>
+                        </div>
+                     </div>
+                     <div class="col-12">
+                        <div class="panel">
+                           <h2><i class="fa-solid fa-ghost text-alarm"></i><span data-i18n="gl.title"></span></h2>
+                           <p class="sub" data-i18n="gl.sub"></p>
+                           <div id="ghostList"></div>
+                        </div>
+                     </div>
+                     <div class="col-12">
+                        <details class="panel expert">
+                           <summary class="sk-summary"><span><i class="fa-solid fa-chart-column text-mon"></i> <strong data-i18n="det.title"></strong><small class="d-block" data-i18n="det.sub"></small></span><span class="sk-open"><span data-i18n="sk.open"></span> <i class="fa-solid fa-chevron-down"></i></span></summary>
+                           <p class="sub mt-3" id="histSub"></p>
+                           <div class="chart-box" dir="ltr"><canvas id="histChart" aria-label="Distribution of time to treatment"></canvas></div>
+                        </details>
+                     </div>
+                     <div class="col-12">
+                        <details class="panel sceptic" id="skDetails">
+                           <summary class="sk-summary">
+                              <span><i class="fa-solid fa-scale-balanced text-amber"></i> <strong data-i18n="sk.title"></strong><small class="d-block" data-i18n="sk.summary"></small></span>
+                              <span class="sk-open"><span data-i18n="sk.open"></span> <i class="fa-solid fa-chevron-down"></i></span>
+                           </summary>
+                           <p class="sk-how mt-3" data-i18n-html="sk.how"></p>
+                           <div class="d-flex gap-2 flex-wrap mb-3">
+                              <button class="boc btn px-3 py-2" id="skPess"><i class="fa-solid fa-gavel me-1"></i><span data-i18n="sk.pess"></span></button>
+                              <button class="boc btn px-3 py-2" id="skReset"><i class="fa-solid fa-book-medical me-1"></i><span data-i18n="sk.reset"></span></button>
+                           </div>
+                           <div class="row g-3">
+                              <div class="col-md-6 col-xl-4"><label class="sk-row"><span class="sk-q" data-i18n="sk.hes"></span><output id="oHes"></output><input type="range" id="tHes" min="0.5" max="2" step="0.05" value="1"><small class="sk-hint" data-i18n="sk.hesH"></small></label></div>
+                              <div class="col-md-6 col-xl-4"><label class="sk-row"><span class="sk-q" data-i18n="sk.strength"></span><output id="oStr"></output><input type="range" id="tStr" min="0" max="1" step="0.05" value="1"><small class="sk-hint" data-i18n="sk.strengthH"></small></label></div>
+                              <div class="col-md-6 col-xl-4"><label class="sk-row"><span class="sk-q" data-i18n="sk.road"></span><output id="oRoad"></output><input type="range" id="tRoad" min="0.8" max="1.6" step="0.05" value="1"><small class="sk-hint" data-i18n="sk.roadH"></small></label></div>
+                              <div class="col-md-6 col-xl-4"><label class="sk-row"><span class="sk-q" data-i18n="sk.bypass"></span><output id="oByp"></output><input type="range" id="tByp" min="0" max="1" step="0.05" value="0.3"><small class="sk-hint" data-i18n="sk.bypassH"></small></label></div>
+                              <div class="col-md-6 col-xl-4"><label class="sk-row"><span class="sk-q" data-i18n="sk.prehosp"></span><output id="oPre"></output><input type="range" id="tPre" min="0" max="1" step="0.05" value="0.5"><small class="sk-hint" data-i18n="sk.prehospH"></small></label></div>
+                              <div class="col-md-6 col-xl-4"><span class="sk-row"><span class="sk-q" data-i18n="sk.amb"></span>
+                                 <span class="seg mt-2" id="segAmb"><button data-v="regional" class="on"><span data-i18n="sk.ambRegional"></span></button><button data-v="local"><span data-i18n="sk.ambLocal"></span></button></span><small class="sk-hint" data-i18n="sk.ambH"></small></span></div>
+                           </div>
+                           <div class="robust mt-3" id="robust"></div>
+                        </details>
+                     </div>
+                  </div>
+               </section>
+
+               <!-- ============ RISK REGISTER ============ -->
+               <section class="db-section" id="room-register">
+                  <p class="room-intro"><i class="fa-solid fa-circle-info"></i> <span data-i18n="intro.register"></span></p>
+                  <div class="row g-3">
+                     <div class="col-xl-4">
+                        <div class="panel h-100">
+                           <h2><i class="fa-solid fa-house-medical text-mon"></i><span data-i18n="reg.house"></span></h2>
+                           <p class="sub" id="regSub"></p>
+                           <span class="lbl" data-i18n="reg.age"></span>
+                           <input type="number" class="w13-input" id="pAge" min="0" max="110" value="68">
+                           <span class="lbl" data-i18n="reg.conds"></span>
+                           <div class="check-grid" id="pConds">
+                              <label><input type="checkbox" value="heart" checked> <span data-i18n="c.heart"></span></label>
+                              <label><input type="checkbox" value="diabetes" checked> <span data-i18n="c.diabetes"></span></label>
+                              <label><input type="checkbox" value="hypertension"> <span data-i18n="c.hypertension"></span></label>
+                              <label><input type="checkbox" value="kidney"> <span data-i18n="c.kidney"></span></label>
+                              <label><input type="checkbox" value="smoker"> <span data-i18n="c.smoker"></span></label>
+                              <label><input type="checkbox" value="chronic-meds" checked> <span data-i18n="c.meds"></span></label>
+                           </div>
+                           <span class="lbl" data-i18n="reg.home"></span>
+                           <div class="check-grid">
+                              <label><input type="checkbox" id="pAlone"> <span data-i18n="h.alone"></span></label>
+                              <label><input type="checkbox" id="pCar"> <span data-i18n="h.car"></span></label>
+                              <label><input type="checkbox" id="pGas" checked> <span data-i18n="h.gas"></span></label>
+                              <label><input type="checkbox" id="pFlood"> <span data-i18n="h.flood"></span></label>
+                           </div>
+                           <button class="bgrd btn btn-run" id="regBtn"><i class="fa-solid fa-table-cells me-2"></i><span data-i18n="reg.btn"></span></button>
+                           <div class="chart-box mt-3" style="height:150px" dir="ltr"><canvas id="wxChart" aria-label="7-day forecast"></canvas></div>
+                           <p class="stat-note mb-0" id="wxNote"></p>
+                        </div>
+                     </div>
+                     <div class="col-xl-8">
+                        <div class="panel mb-3">
+                           <h2><i class="fa-solid fa-list-ol text-alarm"></i><span data-i18n="reg.listTitle"></span></h2>
+                           <p class="sub" data-i18n="reg.listSub"></p>
+                           <div id="regList"><p class="muted" data-i18n="reg.empty"></p></div>
+                        </div>
+                        <details class="panel expert">
+                           <summary class="sk-summary"><span><i class="fa-solid fa-table-cells-large text-mon"></i> <strong data-i18n="reg.grid"></strong><small class="d-block" data-i18n="det.sub"></small></span><span class="sk-open"><span data-i18n="sk.open"></span> <i class="fa-solid fa-chevron-down"></i></span></summary>
+                           <p class="sub mt-3" data-i18n="reg.gridSub"></p>
+                           <div class="heat-wrap" dir="ltr">
+                              <div class="heat-ylab" data-i18n="reg.L"></div>
+                              <div class="heat" id="heat"></div>
+                              <div class="heat-xlab" data-i18n="reg.I"></div>
+                           </div>
+                        </details>
+                     </div>
+                  </div>
+               </section>
+
+               <!-- ============ NIGHT NURSE ============ -->
+               <section class="db-section" id="room-nurse">
+                  <p class="room-intro"><i class="fa-solid fa-circle-info"></i> <span data-i18n="intro.nurse"></span></p>
+                  <div class="row g-3">
+                     <div class="col-xl-8">
+                        <div class="chat-wrap">
+                           <div class="chat-header">
+                              <div class="chat-ai-avatar"><i class="fa-solid fa-user-nurse"></i></div>
+                              <div>
+                                 <div class="fw-bold" data-i18n="nn.title"></div>
+                                 <div class="chat-status"><span class="agent-status ag-online"></span><span data-i18n="nn.status"></span></div>
+                              </div>
+                           </div>
+                           <div class="chat-body" id="chatBody" aria-live="polite"></div>
+                           <div class="prompt-chips" id="chips">
+                              <button data-q="premortem" data-i18n="nn.c1"></button>
+                              <button data-q="heart" data-i18n="nn.c2"></button>
+                              <button data-q="stroke" data-i18n="nn.c3"></button>
+                              <button data-q="co" data-i18n="nn.c4"></button>
+                              <button data-q="numbers" data-i18n="nn.c5"></button>
+                              <button data-q="whatcar" data-i18n="nn.c6"></button>
+                              <button data-q="why" data-i18n="nn.c7"></button>
+                           </div>
+                           <form class="chat-input-wrap" id="chatForm">
+                              <textarea class="chat-inp" id="chatInp" rows="1" data-i18n-ph="nn.ph" aria-label="Message"></textarea>
+                              <button class="chat-send" type="submit" data-i18n-aria="nn.send"><i class="fa-solid fa-paper-plane"></i></button>
+                           </form>
+                        </div>
+                     </div>
+                     <div class="col-xl-4">
+                        <div class="panel">
+                           <h2><i class="fa-solid fa-kit-medical text-mon"></i><span data-i18n="nn.howT"></span></h2>
+                           <ul class="feature-description ps-3 mb-0">
+                              <li class="mb-2" data-i18n-html="nn.how1"></li>
+                              <li class="mb-2" data-i18n-html="nn.how2"></li>
+                              <li class="mb-2" data-i18n-html="nn.how3"></li>
+                              <li data-i18n-html="nn.how4"></li>
+                           </ul>
+                           <p class="ai-mode mt-3 mb-2" id="aiMode"></p>
+                           <details class="ai-connect">
+                              <summary><i class="fa-solid fa-plug me-1"></i><span data-i18n="ai.title"></span></summary>
+                              <form id="aiForm" class="mt-2">
+                                 <p class="stat-note" data-i18n-html="ai.how"></p>
+                                 <label class="lbl" for="aiProv" data-i18n="ai.prov"></label>
+                                 <select class="w13-select" id="aiProv"><option value="gemini">Google Gemini (free key)</option><option value="claude">Anthropic Claude</option></select>
+                                 <label class="lbl" for="aiKey" data-i18n="ai.key"></label>
+                                 <input class="w13-input" id="aiKey" type="password" autocomplete="off" spellcheck="false">
+                                 <div class="d-flex gap-2 mt-2 flex-wrap"><button class="bgrd btn px-3" type="submit" data-i18n="ai.save"></button><button class="boc btn px-3" type="button" id="aiForget" data-i18n="ai.forget" hidden></button></div>
+                                 <p class="stat-note mt-2 mb-0" data-i18n="ai.privacy"></p>
+                              </form>
+                           </details>
+                        </div>
+                     </div>
+                  </div>
+               </section>
+
+               <!-- ============ EMERGENCY CARD ============ -->
+               <section class="db-section" id="room-card">
+                  <p class="room-intro"><i class="fa-solid fa-circle-info"></i> <span data-i18n="intro.card"></span></p>
+                  <div class="row g-3">
+                     <div class="col-xl-5">
+                        <div class="panel">
+                           <h2><i class="fa-solid fa-pen-to-square text-mon"></i><span data-i18n="cd.fill"></span></h2>
+                           <p class="sub" data-i18n="cd.sub"></p>
+                           <form id="cardForm">
+                              <span class="lbl" data-i18n="cd.name"></span><input class="w13-input" name="name" value="Mohamed Ben Salah">
+                              <div class="row g-2"><div class="col-6"><span class="lbl" data-i18n="cd.age"></span><input class="w13-input" name="age" value="68"></div><div class="col-6"><span class="lbl" data-i18n="cd.blood"></span><input class="w13-input" name="blood" value="A+"></div></div>
+                              <span class="lbl" data-i18n="cd.cond"></span><input class="w13-input" name="cond" value="Cardiopathie, diabète type 2">
+                              <span class="lbl" data-i18n="cd.meds"></span><input class="w13-input" name="meds" value="Metformine 850 mg ×2, aspirine 100 mg">
+                              <span class="lbl" data-i18n="cd.allergy"></span><input class="w13-input" name="allergy" value="Pénicilline">
+                              <span class="lbl" data-i18n="cd.contact"></span><input class="w13-input" name="contact" value="Youssef — +216 xx xxx xxx">
+                              <span class="lbl" data-i18n="cd.addr"></span><input class="w13-input" name="addr" value="Derrière la mosquée, porte bleue, Makthar">
+                              <span class="lbl" data-i18n="cd.door"></span><input class="w13-input" name="door" id="cardDoor" value="">
+                           </form>
+                           <button class="bgrd btn btn-run" id="printCard"><i class="fa-solid fa-print me-2"></i><span data-i18n="cd.print"></span></button>
+                           <p class="stat-note mt-2 mb-0"><i class="fa-solid fa-lock me-1"></i><span data-i18n="cd.privacy"></span></p>
+                        </div>
+                     </div>
+                     <div class="col-xl-7">
+                        <div id="printable"><div class="ecard" id="ecard" dir="ltr"></div></div>
+                     </div>
+                  </div>
+               </section>
+
+               <!-- ============ HAUNTED MAP ============ -->
+               <section class="db-section" id="room-map">
+                  <p class="room-intro"><i class="fa-solid fa-circle-info"></i> <span data-i18n="intro.map"></span></p>
+                  <div class="panel mb-3">
+                     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                        <div>
+                           <h2><i class="fa-solid fa-skull text-alarm"></i><span data-i18n="hm.title"></span></h2>
+                           <p class="sub mb-2" data-i18n="hm.sub"></p>
+                        </div>
+                        <div class="d-flex gap-2 align-items-center flex-wrap">
+                           <div class="seg" id="segMapSc" style="min-width:220px"><button data-v="stemi" class="on"><i class="fa-solid fa-heart-pulse"></i><span data-i18n="sc.stemi"></span></button><button data-v="stroke"><i class="fa-solid fa-brain"></i><span data-i18n="sc.stroke"></span></button></div>
+                           <button class="bgrd btn px-3 py-2" id="mapRun"><i class="fa-solid fa-ghost me-1"></i><span data-i18n="hm.run"></span></button>
+                        </div>
+                     </div>
+                     <p class="stat-note mb-0" id="mapNote"></p>
+                  </div>
+                  <div class="row g-3" id="mapKpis" hidden>
+                     <div class="col-6 col-lg-3"><div class="db-stat-card"><div class="db-stat-lbl" data-i18n="hm.k1"></div><div class="db-stat-val big" id="mK1" dir="ltr">–</div><div class="db-stat-delta" id="mK1d"></div></div></div>
+                     <div class="col-6 col-lg-3"><div class="db-stat-card"><div class="db-stat-lbl" data-i18n="hm.k2"></div><div class="db-stat-val" id="mK2" dir="ltr">–</div><div class="stat-note" data-i18n="hm.k2n"></div></div></div>
+                     <div class="col-6 col-lg-3"><div class="db-stat-card"><div class="db-stat-lbl" data-i18n="hm.k3"></div><div class="db-stat-val" id="mK3" dir="ltr">–</div><div class="stat-note" id="mK3n"></div></div></div>
+                     <div class="col-6 col-lg-3"><div class="db-stat-card"><div class="db-stat-lbl" data-i18n="hm.k4"></div><div class="db-stat-val" id="mK4" dir="ltr">–</div><div class="stat-note" data-i18n="hm.k4n"></div></div></div>
+                  </div>
+                  <div class="row g-3 mt-1">
+                     <div class="col-xl-7">
+                        <div class="panel h-100 d-flex flex-column">
+                           <div id="nmap" class="flex-grow-1" dir="ltr"></div>
+                           <div class="map-legend"><span style="--c:#ff1f3d" data-i18n="hm.l1"></span><span style="--c:#ff7518" data-i18n="hm.l2"></span><span style="--c:#f5d142" data-i18n="hm.l3"></span><span style="--c:#22d3a6" data-i18n="hm.l4"></span></div>
+                        </div>
+                     </div>
+                     <div class="col-xl-5">
+                        <div class="panel h-100">
+                           <h2><i class="fa-solid fa-wand-magic-sparkles text-mon"></i><span data-i18n="hm.levers"></span></h2>
+                           <p class="sub" data-i18n="hm.leversSub"></p>
+                           <div class="d-grid gap-2" id="leverList"></div>
+                        </div>
+                     </div>
+                     <div class="col-12">
+                        <div class="panel">
+                           <div class="table-scroll"><table class="db-table"><thead><tr><th data-i18n="hm.th.gov"></th><th data-i18n="hm.th.pop"></th><th data-i18n="hm.th.city"></th><th data-i18n="hm.th.rural"></th><th data-i18n="hm.th.all"></th></tr></thead><tbody id="govTable"></tbody></table></div>
+                           <p class="stat-note mt-2 mb-0" id="mapSrc"></p>
+                        </div>
+                     </div>
+                  </div>
+               </section>
+
+               <!-- ============ SOURCES ============ -->
+               <section class="db-section" id="room-sources">
+                  <p class="room-intro"><i class="fa-solid fa-circle-info"></i> <span data-i18n="intro.sources"></span></p>
+                  <div class="panel mb-3">
+                     <h2><i class="fa-solid fa-flask text-mon"></i><span data-i18n="src.valT"></span></h2>
+                     <p class="sub" data-i18n="src.valS"></p>
+                     <div class="table-scroll"><table class="db-table"><thead><tr><th data-i18n="th.check"></th><th data-i18n="th.model"></th><th data-i18n="th.obs"></th><th data-i18n="th.status"></th><th data-i18n="th.source"></th></tr></thead><tbody id="valTable"></tbody></table></div>
+                  </div>
+                  <div class="panel mb-3">
+                     <h2><i class="fa-solid fa-book-medical text-mon"></i><span data-i18n="src.title"></span></h2>
+                     <p class="sub" data-i18n="src.sub"></p>
+                     <p class="stat-note" data-i18n="src.paramNote"></p>
+                     <div class="table-scroll"><table class="db-table"><thead><tr><th data-i18n="th.param"></th><th data-i18n="th.value"></th><th data-i18n="th.type"></th><th data-i18n="th.source"></th></tr></thead><tbody id="paramTable" dir="ltr"></tbody></table></div>
+                  </div>
+                  <div class="row g-3">
+                     <div class="col-lg-6"><div class="panel h-100"><h2><i class="fa-solid fa-phone text-alarm"></i><span data-i18n="src.nums"></span></h2>
+                        <table class="db-table"><tbody>
+                           <tr><td><strong>190</strong></td><td data-i18n="n.samu"></td></tr>
+                           <tr><td><strong>198</strong></td><td data-i18n="n.pc"></td></tr>
+                           <tr><td><strong>197</strong></td><td data-i18n="n.police"></td></tr>
+                           <tr><td><strong>193</strong></td><td data-i18n="n.gn"></td></tr>
+                        </tbody></table>
+                        <p class="stat-note mb-0 mt-2" data-i18n="src.numNote"></p></div></div>
+                     <div class="col-lg-6"><div class="panel h-100"><h2><i class="fa-solid fa-scale-balanced text-amber"></i><span data-i18n="src.lim"></span></h2>
+                        <ul class="feature-description ps-3 mb-0">
+                           <li data-i18n="src.l1"></li>
+                           <li data-i18n="src.l2"></li>
+                           <li data-i18n="src.l3"></li>
+                           <li data-i18n="src.l4"></li>
+                        </ul></div></div>
+                  </div>
+               </section>
+            </div>
+         </main>
+      </div>
+
+      <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle">
+         <div class="help-head"><h2 id="helpTitle"><i class="fa-solid fa-circle-question"></i> <span id="helpRoom"></span></h2><button type="button" class="boc sos-x" id="helpClose" data-i18n-aria="help.close"><i class="fa-solid fa-xmark"></i></button></div>
+         <div class="help-body"><p id="helpIntro"></p><ol id="helpSteps"></ol><p class="help-sos" data-i18n-html="help.sos"></p>
+         <button class="bgrd btn w-100 py-3" id="helpOk" data-i18n="help.close"></button></div>
+      </dialog>
+
+      <!-- ===================== SOS (visible everywhere) ===================== -->
+      <button type="button" class="sos-fab" id="sosFab" data-i18n-aria="sos.aria"><span class="sos-ring"></span><i class="fa-solid fa-truck-medical"></i><b>SOS</b></button>
+      <dialog id="sosDialog" class="sos-dialog" aria-labelledby="sosTitle">
+         <div class="sos-head">
+            <h2 id="sosTitle"><i class="fa-solid fa-truck-medical"></i> <span data-i18n="sos.title"></span></h2>
+            <button type="button" class="boc sos-x" id="sosClose" data-i18n-aria="sos.close"><i class="fa-solid fa-xmark"></i></button>
+         </div>
+         <div class="sos-body" id="sosBody"></div>
+      </dialog>
+
+      <script src="js/i18n.js"></script>
+      <script src="js/main.js"></script>
+      <script src="js/chart.umd.min.js"></script>
+      <script src="vendor/leaflet/leaflet.js"></script>
+      <script src="vendor/qrcode.js"></script>
+      <script src="js/config.js"></script>
+      <script src="js/tunisia.js"></script>
+      <script src="js/engine.js"></script>
+      <script src="js/api.js"></script>
+   <script src="js/ai.js"></script>
+   <script src="js/nurse.js"></script>
+      <script src="js/app.js"></script>
+      <script src="js/sos.js"></script>
+      <script>if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+   </body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "Ward 13 — The Golden Hour",
+  "short_name": "Ward 13",
+  "description": "Prepare for the medical emergency you fear — and send your exact position to SAMU 190 in one tap.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07050c",
+  "theme_color": "#07050c",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "SOS 190", "short_name": "SOS", "description": "Locate me, call SAMU 190 and send my position", "url": "./index.html?sos=1", "icons": [{ "src": "img/icon-sos-96.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Haunted Map", "url": "./index.html?room=map" }
+  ]
+}

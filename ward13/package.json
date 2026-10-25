@@ -1,0 +1,15 @@
+{
+  "name": "ward13",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ward 13 — The Golden Hour. Team Dagdega, The Haunted Hive (TEKUP Ariana).",
+  "scripts": {
+    "start": "python3 -m http.server 8814",
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "node tests/e2e/ui.e2e.js"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.0",
+    "playwright": "^1.48.0"
+  }
+}
