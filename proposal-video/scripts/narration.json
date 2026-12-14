@@ -1,0 +1,50 @@
+[
+ {
+  "id": "hook",
+  "say": "Two a.m., in Mak-tar. A grandfather, sixty-eight, feels a crushing pain in his chest. His family is right there. But nobody knows what to do first. So... they wait."
+ },
+ {
+  "id": "problem",
+  "say": "In Tunisia, stroke and heart attack are among the top causes of death. A heart-attack patient waits a median of two and a half hours before reaching care. And almost half first arrive at a hospital that cannot treat them."
+ },
+ {
+  "id": "reframe",
+  "say": "These minutes are not lost in the hospital. They are lost at home, by people who were never taught. This is not only a medical problem. It is an education problem."
+ },
+ {
+  "id": "gap",
+  "say": "First aid, when it is taught at all, is a one-off lecture. Passive, generic, rarely in our own language, and never practiced under pressure. Weeks later, it's forgotten."
+ },
+ {
+  "id": "solution",
+  "say": "We propose Salem: an A.I. coach that trains every student to act in the golden hour. Through practice, not lectures."
+ },
+ {
+  "id": "f1",
+  "say": "One: an A.I. scenario simulator. A language model builds realistic emergencies in the learner's own town and family, and adapts the story to every decision."
+ },
+ {
+  "id": "f2",
+  "say": "Two: a consequence engine. Every choice is replayed across ten thousand simulated nights, on published Tunisian data and real roads. Learners see how two simple actions can almost double the chance of treatment in time."
+ },
+ {
+  "id": "f3",
+  "say": "Three: a voice drill. The A.I. plays the Samu one-nine-oh operator, in Darija, Arabic, French or English, and checks the learner gave the place, the symptoms, and the start time."
+ },
+ {
+  "id": "f4",
+  "say": "Four: adaptive mastery. Knowledge tracing follows every skill, spaced repetition brings it back before it fades, and teachers see their whole class on one dashboard."
+ },
+ {
+  "id": "ai",
+  "say": "Under the hood: speech models for our dialects, a large language model grounded on sourced medical guidelines, a Monte Carlo engine, and a learner model. Strict guardrails: it never diagnoses, and always says, call one-nine-oh."
+ },
+ {
+  "id": "impact",
+  "say": "Our pilot: three high schools, one month. We measure the time to the right decision, before and after."
+ },
+ {
+  "id": "close",
+  "say": "Because the most important future skill is knowing what to do when every minute counts. Salem. Learn it before the night comes."
+ }
+]
