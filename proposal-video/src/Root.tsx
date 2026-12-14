@@ -1,9 +1,5 @@
-import { MyComposition } from "./Composition";
+import { MainComposition } from "./Video";
 
 export const RemotionRoot: React.FC = () => {
-  return (
-    <>
-      <MyComposition />
-    </>
-  );
+  return <MainComposition />;
 };

@@ -10,7 +10,6 @@ export type SceneId = keyof typeof durations;
 export const ORDER: SceneId[] = [
   "hook",
   "problem",
-  "reframe",
   "gap",
   "solution",
   "f1",
@@ -45,61 +44,64 @@ export const sceneStart = (id: SceneId) => {
 // Captions shown on screen (proper spelling), one entry per sentence group.
 export const CAPTIONS: Record<SceneId, string[]> = {
   hook: [
-    "2 a.m., in Makthar.",
-    "A grandfather, 68, feels a crushing pain in his chest.",
-    "His family is right there.",
-    "But nobody knows what to do first. So… they wait.",
+    "15 minutes. 3 jury members.",
+    "And one question you never prepared for.",
+    "For thousands of Tunisian students, the PFE defense is the first real test of their career.",
+    "And most of them rehearse it alone.",
   ],
   problem: [
-    "In Tunisia, stroke and heart attack are among the top causes of death.",
-    "A heart-attack patient waits a median of 2.5 hours before reaching care.",
-    "And almost half first arrive at a hospital that cannot treat them.",
-  ],
-  reframe: [
-    "These minutes are not lost in the hospital.",
-    "They are lost at home, by people who were never taught.",
-    "This is not only a medical problem. It is an education problem.",
+    "Universities teach the content.",
+    "But nobody trains the skill that decides the moment:",
+    "explaining your own work, under pressure, to experts looking for its weak points.",
+    "The same skill decides job interviews, pitches, and every career after.",
   ],
   gap: [
-    "First aid, when it is taught at all, is a one-off lecture.",
-    "Passive, generic, rarely in our own language, never practiced under pressure.",
-    "Weeks later, it’s forgotten.",
+    "Today, students practice in front of a mirror, or a friend outside their field.",
+    "Generic chatbots don’t read your report, and they don’t think like a jury.",
   ],
-  solution: [
-    "We propose SALEM: an AI coach that trains every student to act in the golden hour.",
-    "Through practice, not lectures.",
-  ],
+  solution: ["We propose Difa3: an AI jury that trains you, before the real one."],
   f1: [
-    "1 · An AI scenario simulator.",
-    "A language model builds realistic emergencies in the learner’s own town and family,",
-    "and adapts the story to every decision.",
+    "1 · You upload your report and slides.",
+    "A language model with retrieval reads every chapter",
+    "and finds the weak points a jury will attack: your method, your choices, your limits.",
   ],
   f2: [
-    "2 · A consequence engine.",
-    "Every choice is replayed across 10,000 simulated nights, on published Tunisian data and real roads.",
-    "Learners see how two simple actions can almost double the chance of treatment in time.",
+    "2 · Three AI jurors — a technical expert, a methodologist and an industry professional —",
+    "question you by voice.",
+    "They follow up, and push exactly where your answer is weak.",
   ],
   f3: [
-    "3 · A voice drill.",
-    "The AI plays the SAMU 190 operator, in Darija, Arabic, French or English,",
-    "and checks the learner gave the place, the symptoms and the start time.",
+    "3 · Feedback on what matters.",
+    "Was your answer correct? Structured? Did you admit the limit, or dodge it?",
+    "Then the delivery: filler words, pace, clarity.",
+    "Explained in French, English or Darija.",
   ],
   f4: [
-    "4 · Adaptive mastery.",
-    "Knowledge tracing follows every skill, spaced repetition brings it back before it fades,",
-    "and teachers see their whole class on one dashboard.",
+    "4 · You train again.",
+    "A learner model tracks your weakest skills and builds the next session around them, until you are ready.",
   ],
   ai: [
-    "Under the hood: speech models for our dialects,",
-    "a large language model grounded on sourced medical guidelines, a Monte Carlo engine, and a learner model.",
-    "Strict guardrails: it never diagnoses, and always says “call 190”.",
+    "Under the hood: speech recognition, retrieval over your own report,",
+    "an LLM playing each juror with question banks for every field,",
+    "a scoring rubric we will build with Tunisian professors, and a learner model.",
+    "Your data stays private, and we never score your emotions.",
   ],
   impact: [
-    "Our pilot: 3 high schools, 1 month.",
-    "We measure the time to the right decision, before and after.",
+    "We start with PFE students, then job interviews and pitches, through university career centers.",
+    "We measure jury scores and confidence, before and after.",
   ],
   close: [
-    "Because the most important future skill is knowing what to do when every minute counts.",
-    "SALEM. Learn it before the night comes.",
+    "Every student will one day have to defend their work.",
+    "Difa3 makes sure it is not the first time.",
+    "Your AI jury, before the real one.",
   ],
+};
+
+/** Start time (seconds, scene-local) of caption line i, split by length. */
+export const cue = (id: SceneId, i: number) => {
+  const lines = CAPTIONS[id];
+  const total = lines.reduce((a, l) => a + l.length + 12, 0);
+  let before = 0;
+  for (let k = 0; k < i; k++) before += lines[k].length + 12;
+  return VO_DELAY / FPS + (before / total) * durations[id];
 };
